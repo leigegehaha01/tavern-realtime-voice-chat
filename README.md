@@ -7,7 +7,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![SillyTavern](https://img.shields.io/badge/SillyTavern-1.19.x-7c3aed)](https://github.com/SillyTavern/SillyTavern)
-[![Version](https://img.shields.io/badge/version-1.1.0-e5b65b)](https://github.com/leigegehaha01/tavern-realtime-voice-chat/releases)
+[![Version](https://img.shields.io/badge/version-1.2.0-e5b65b)](https://github.com/leigegehaha01/tavern-realtime-voice-chat/releases)
 [![Tavern Launcher](https://img.shields.io/badge/酒馆一键启动器-官网-e5b65b)](https://launch.deepseektavern.com/)
 [![Pixel Tavern](https://img.shields.io/badge/像素酒馆-在线注册-07c160)](https://chat.xstavern.com/)
 [![Tavern API](https://img.shields.io/badge/酒馆专属大模型-deepseektavern.com-2563eb)](https://deepseektavern.com/)
