@@ -29,6 +29,8 @@
 - 适合和角色像真人电话 / 对讲机一样自然聊天，也适合沉浸式角色扮演
 
 > 💡 推荐搭配 **[酒馆一键启动器 Tavern Launcher](https://launch.deepseektavern.com/) v3.2.4+** 使用：启动器已**内置本插件并默认安装**，同时自动为内置酒馆补齐 ASR / Breeze 实时会话服务端代理，登录 **[像素酒馆](https://chat.xstavern.com/)** 账号即可开箱使用，无需手动配置 API Key。
+>
+> 🧩 **独立安装 / 自己配置 ASR 模型**：本插件开源独立，不强制使用像素酒馆默认模型。在插件 **⚙ 语音设置** → 「ASR 来源（可自定义模型）」中可以切换到「**自定义 OpenAI 兼容 ASR**」，填写你自己的接口地址 Base URL、API Key 与模型名（任意 OpenAI 兼容 `/audio/transcriptions` 服务，如 whisper-1、whisper-large-v3、SenseVoice、自建 faster-whisper / FunASR 等）；也可以选择「酒馆本地 Whisper」使用酒馆服务端本地模型。使用自定义 ASR 不需要像素酒馆账号或启动器。
 
 ---
 
@@ -79,7 +81,7 @@
    ```
 3. 刷新酒馆页面后生效
 
-> ⚠️ 独立安装（非启动器内置酒馆）时，默认代理接口 `/api/speech/tavern-transcribe` 与 `/api/speech/tavern-breeze-session` 不存在时，插件会使用设置中的「API Key（备用）」直连 `https://deepseektavern.com`。请在 [deepseektavern.com](https://deepseektavern.com/) 获取酒馆专属大模型 API Key 并填入插件设置；或使用 [酒馆一键启动器](https://launch.deepseektavern.com/) 自动获得完整服务端代理。
+> ⚠️ **独立安装说明**：如果你没有使用酒馆一键启动器、也没有像素酒馆账号，可以直接使用**你自己的 ASR 模型**：打开插件 ⚙ 设置 → ASR 来源选择「自定义 OpenAI 兼容 ASR」→ 填自己的 Base URL / API Key / 模型名即可（或选择酒馆本地 Whisper）。若想使用默认酒馆专属大模型 `tavern-asr` 与 `tavern-tts-breeze`，则可在 [deepseektavern.com](https://deepseektavern.com/) 获取 API Key 填入「API Key（备用）」，或使用 [酒馆一键启动器](https://launch.deepseektavern.com/) 自动获得服务端代理。
 
 ### 方式三：手动安装
 
@@ -166,8 +168,12 @@ WebSocket：turn.start → text.append → text.flush → turn.end
 
 | 设置项 | 默认值 | 说明 |
 |---|---|---|
-| ASR 来源 | 酒馆专属大模型 `tavern-asr` | 经服务端代理或备用 Key 直连 `deepseektavern.com` |
-| ASR 模型 | `tavern-asr` | 酒馆专属大模型语音识别模型 |
+| ASR 来源 | 酒馆专属大模型 `tavern-asr` | 可切换：**自定义 OpenAI 兼容 ASR** / 酒馆本地 Whisper / 酒馆专属大模型 `tavern-asr`；独立用户可完全不用像素酒馆默认模型 |
+| ASR 模型 | `tavern-asr` | 酒馆专属大模型 ASR 模型名（可自定义） |
+| ASR 接口地址（自定义） | 空 | 自定义 OpenAI 兼容 Base URL，例如 `https://api.openai.com/v1` 或自建 ASR 服务地址 |
+| ASR API Key（自定义） | 空 | 自定义 ASR 接口密钥 |
+| ASR 模型（自定义） | `whisper-1` | 你的 ASR 服务支持的模型名，例如 `whisper-1`、`whisper-large-v3`、`SenseVoiceSmall` 等 |
+| Whisper 模型（本地） | `Xenova/whisper-base` | 酒馆本地 Whisper：tiny / base / small |
 | 识别语言 | 中文 | 中文 / English / 自动检测 |
 | TTS 模式 | `breeze` | Tavern Breeze 实时语音（WebSocket 实时合成） |
 | Breeze 模型 | `tavern-tts-breeze` | 酒馆专属大模型语音合成模型 |
@@ -180,6 +186,22 @@ WebSocket：turn.start → text.append → text.flush → turn.end
 设置保存在 `extension_settings['tavern-realtime-voice-chat']`，随酒馆设置保存。
 
 ---
+
+## 🧩 自己配置 ASR 模型（独立安装 / 非像素酒馆用户）
+
+如果你想使用自己的 ASR 模型，而不是酒馆专属大模型的 `tavern-asr`，无需任何像素酒馆账号或酒馆一键启动器：
+
+1. 打开角色聊天页右下角「📞 语音通话」→ 点击 **开始通话** → 点击 **⚙ 设置**
+2. 找到「**ASR 来源（可自定义模型）**」下拉框，选择 **自定义 OpenAI 兼容 ASR（自己填接口与模型）**
+3. 填写：
+   - **ASR 接口地址（Base URL）**：例如 `https://api.openai.com/v1`，或你的自建 ASR / 中转服务地址
+   - **ASR API Key**：你的 ASR 服务密钥
+   - **ASR 模型**：你的接口支持的模型名，例如 `whisper-1`、`whisper-large-v3`、`SenseVoiceSmall` 等
+4. 关闭设置，**按住说话**即可。插件会把录音转成 WAV 后以标准 `multipart/form-data` 请求 `POST {Base URL}/audio/transcriptions`（字段 `file` / `model` / `language`），识别文本会发送到酒馆聊天并进入实时语音流程
+
+也可以选择「**酒馆本地 Whisper（transformers.js）**」，使用酒馆服务端 `/api/speech/recognize` 的本地模型（tiny / base / small），无需外部 ASR 服务。
+
+> TTS 语音同样支持配置模型：设置里的「**TTS 模型（Breeze）**」默认为酒馆专属大模型 `tavern-tts-breeze`，也可填写其他 Breeze 模型名；实时语音与同步回退都会使用该模型名。若完全不用酒馆专属大模型，可继续使用自己在设置中配置的 ASR，并自行接入兼容 TTS 服务 / 后续扩展。
 
 ## 🖥️ 服务端代理说明（给独立安装 / 开发者）
 
@@ -222,6 +244,9 @@ WebSocket：turn.start → text.append → text.flush → turn.end
 
 **Q：点击通话后没有声音 / 识别不到麦克风？**  
 A：确认浏览器允许麦克风权限；在设置中切换麦克风设备；插件检测到音量过低会自动启用兼容录音模式并提示。Android 端首次使用请允许麦克风权限。桌面端请在系统「隐私与安全性 → 麦克风」中允许启动器 / 浏览器。
+
+**Q：我不是像素酒馆 / 启动器用户，可以自己配置 ASR 模型吗？**  
+A：可以。在通话界面 ⚙ 设置 →「ASR 来源」选择「自定义 OpenAI 兼容 ASR」，填写你自己的接口地址 Base URL、API Key 与模型名即可；录音会直接发到你的接口（`POST {Base URL}/audio/transcriptions`），不会调用像素酒馆默认模型。也支持「酒馆本地 Whisper」本地模型。
 
 **Q：为什么之前版本 TTS 很慢？现在还会吗？**  
 A：旧版需要等待整段回复生成完、且首次朗读时才创建 Breeze 实时会话；新版在**接通时预热会话**、监听酒馆**流式输出逐句送合成**，第一句标点到达即可开始合成与播放，延迟显著降低。
@@ -273,7 +298,7 @@ tavern-realtime-voice-chat/
 
 ## 🌐 English Overview
 
-**Realtime Voice Call** is an open-source SillyTavern extension that provides a WeChat-call-style full-screen voice conversation experience. Tap the floating **📞 Voice Call** button, press and hold to talk, release to send, and the character answers with **Tavern Breeze realtime streaming TTS** while text is generated. It defaults to **`tavern-asr`** for speech-to-text and **`tavern-tts-breeze`** over realtime WebSocket for speech synthesis, with sentence-by-sentence streaming, barge-in interruption, live captions, resizable caption box, and automatic sync fallback. Bundled by default in **[Tavern Launcher](https://launch.deepseektavern.com/) v3.2.4+** and works with **[Pixel Tavern](https://chat.xstavern.com/)** accounts. Licensed under MIT.
+**Realtime Voice Call** is an open-source SillyTavern extension that provides a WeChat-call-style full-screen voice conversation experience. Tap the floating **📞 Voice Call** button, press and hold to talk, release to send, and the character answers with **Tavern Breeze realtime streaming TTS** while text is generated. It supports **bring-your-own ASR models**: choose *Custom OpenAI-compatible ASR* and fill your own Base URL, API key and model name, or use the local SillyTavern Whisper endpoint; no Pixel Tavern account or launcher is required. The zero-config defaults are **`tavern-asr`** and **`tavern-tts-breeze`** (realtime WebSocket), with sentence-by-sentence streaming, barge-in interruption, live captions, resizable caption box, and automatic sync fallback. Bundled by default in **[Tavern Launcher](https://launch.deepseektavern.com/) v3.2.4+** and works with **[Pixel Tavern](https://chat.xstavern.com/)** accounts. Licensed under MIT.
 
 ---
 
